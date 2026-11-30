@@ -3,7 +3,7 @@ import ProductRow from "./ProductRow";
 const ProductTable = ({ products = [], categoryMap = {}, onEdit, onDelete }) => {
     return (
         <div className="table-wrapper">
-            <table className="product-table">
+            <table data-testid="product-table" className="product-table">
                 <thead>
                 <tr>
                     <th>Tên</th>

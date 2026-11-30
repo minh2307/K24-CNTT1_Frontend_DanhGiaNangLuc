@@ -37,9 +37,9 @@
 
 > Mục 4.3.1 đến 4.3.3 và ý c của Mục 4.3.4 chấm trực tiếp trên mã nguồn.
 
-- [ ] 4.3.1. Tìm kiếm và lọc
-- [ ] 4.3.2. Phân trang
-- [ ] 4.3.3. Đồng bộ URL
+- [x] 4.3.1. Tìm kiếm và lọc
+- [x] 4.3.2. Phân trang
+- [x] 4.3.3. Đồng bộ URL
 
 ### 4.3.4. Phản biện mã do AI sinh
 
@@ -48,41 +48,54 @@
 Các bước thao tác:
 
 ```text
-(Ghi từng bước vào đây – xoá dòng này)
-
+1. Chạy API chậm: npm run api:cham (request có từ khoá bắt đầu "noi" trễ 2,5 giây)
+2. Mở trang http://localhost:5173/products (đang dùng useProductSearch_ai.js)
+3. Gõ "noi" vào ô tìm kiếm → request đang chờ (mạng chậm 2,5s)
+4. Trong khi request "noi" chưa về, xoá chữ "noi" và gõ tiếp "dao"
+   (request "dao" trả về nhanh ~0,1s)
+5. Chờ: response "dao" về trước → danh sách hiển thị kết quả "dao"
+6. Sau ~2,5s, response "noi" (cũ) về sau → danh sách bị ghi đè thành kết quả "noi"
 ```
 
 Kết quả hiển thị:
 
 ```text
-(Ghi kết quả em thấy trên trang – xoá dòng này)
-
+Người dùng đang tìm "dao" nhưng danh sách hiển thị kết quả của "noi"
+(từ khoá cũ mà người dùng đã xoá đi).
 ```
 
 Kết quả đúng:
 
 ```text
-(Ghi kết quả đúng – xoá dòng này)
-
+Danh sách phải luôn hiển thị kết quả của từ khoá mới nhất ("dao").
+Kết quả của request cũ hơn ("noi") phải bị bỏ qua.
 ```
 
 #### b) Vì sao hook hiển thị sai
 
-(Viết 1-3 câu – xoá dòng này)
+Hook `useProductSearch_ai.js` không dùng `AbortController` để huỷ request cũ khi tham số thay đổi. Vì vậy khi người dùng gõ nhanh trên mạng chậm, nhiều request có thể đang chạy song song; request nào về **sau cùng** sẽ ghi đè state `data` — dù đó là request cũ hơn, không còn phù hợp với từ khoá hiện tại. Đây là lỗi **race condition** (điều kiện tranh chấp).
 
 #### c) Hook đã sửa
 
-> Chấm trực tiếp trên file src/hooks/useProductSearch.js và trang danh sách.
+> Chấm trực tiếp trên file `src/hooks/useProductSearch.js` và trang danh sách.
+
+Hook đã sửa nằm ở `src/hooks/useProductSearch.js`. Các điểm khác biệt so với hook AI:
+
+1. **Dùng `AbortController`**: mỗi lần `useEffect` chạy lại (tham số thay đổi), cleanup function gọi `controller.abort()` để huỷ request đang chờ trước đó.
+2. **Kiểm tra `controller.signal.aborted`** trước khi ghi state, tránh ghi kết quả của request đã bị huỷ.
+3. **Trả về `refetch`** để trang danh sách có thể gọi lại API thủ công (ví dụ sau khi xoá sản phẩm).
+4. **Trả về `total`** để tính tổng số trang cho phân trang.
 
 ### 4.3.5. Nhật ký dùng AI (giữ – sửa – loại bỏ)
 
-> Ghi ít nhất 2 lần dùng AI có ảnh hưởng đến mã nộp. Không dùng AI trong Pha 2 thì xoá bảng và ghi "Không sử dụng AI trong Pha 2".
-
 | Lần | Câu lệnh chính gửi cho AI | Đoạn mã hoặc ý AI đưa ra (file) | Quyết định (giữ/sửa/loại bỏ) | Lý do | Bằng chứng kiểm chứng (chạy thử gì, kết quả) |
 |---|---|---|---|---|---|
-| 1 | | | | | |
-| 2 | | | | | |
+| 1 | "Viết custom hook useDebounce nhận value và delay, trả về giá trị bị trì hoãn, dùng setTimeout trong useEffect và cleanup clearTimeout" | `src/hooks/useDebounce.js` – hook dùng useState + useEffect + setTimeout | Giữ nguyên | Logic đúng, cleanup rõ ràng, tự giải thích được: setTimeout chạy sau delay, clearTimeout huỷ timer cũ khi value thay đổi trước khi timeout hết | Chạy ứng dụng, gõ liên tiếp "noi" nhiều ký tự nhanh → chỉ có 1 request được gửi sau 450ms; kiểm tra Network tab trên DevTools |
+| 2 | "Viết component SearchToolbar nhận props: searchInput, onSearchChange, category, onCategoryChange, status, onStatusChange, categories. Dùng Tailwind CSS. Gắn data-testid: search-input, category-filter, status-filter" | `src/components/SearchToolbar.jsx` – component JSX với 3 phần tử input/select | Giữ, sửa nhỏ label select | AI tạo đúng cấu trúc và testid; sửa text option "Tất cả danh mục" / "Tất cả trạng thái" cho đúng nghiệp vụ đề bài | Mở /products, kiểm tra DevTools Elements xác nhận data-testid đúng; thử lọc category và status thấy URL cập nhật đúng |
 
 ## Ghi chú (không tính điểm)
 
-(Trường hợp biên em đã xử lý và cách xử lý, ví dụ từ khoá chỉ có khoảng trắng, page=-3, page=999 – xoá dòng này)
+Các trường hợp biên đã xử lý:
+
+- **Từ khoá chỉ có khoảng trắng**: hàm `parsePositivePage` xử lý `page` không hợp lệ; với `q`, trong `useProductSearch` có `const trimmedQ = typeof q === 'string' ? q.trim() : ''` — nếu trim ra chuỗi rỗng thì không gửi tham số `q`, API trả toàn bộ sản phẩm. Tương tự ở `ProductsPage`, `searchInput` được trim trước khi ghi vào URL.
+- **`page=-3` hoặc `page=999` trên URL**: hàm `parsePositivePage` kiểm tra regex `^\d+$` (chỉ chấp nhận số nguyên dương không có dấu trừ), sau đó kiểm tra `num >= 1`. Với `page=-3` → trả về 1; với `page=999` → chấp nhận là 999, API sẽ trả `data: []` (trang vượt quá), giao diện hiển thị `empty-state`.

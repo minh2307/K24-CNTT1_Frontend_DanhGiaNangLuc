@@ -1,7 +1,7 @@
 const Header = () => {
   return (
     <header className="header">
-      <div>HomeCheft Admin</div>
+      <div>HomeChef Admin</div>
     </header>
   );
 };
