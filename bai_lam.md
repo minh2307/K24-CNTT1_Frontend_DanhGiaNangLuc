@@ -93,7 +93,7 @@ Hook đã sửa nằm ở `src/hooks/useProductSearch.js`. Các điểm khác bi
 | 1 | "Viết custom hook useDebounce nhận value và delay, trả về giá trị bị trì hoãn, dùng setTimeout trong useEffect và cleanup clearTimeout" | `src/hooks/useDebounce.js` – hook dùng useState + useEffect + setTimeout | Giữ nguyên | Logic đúng, cleanup rõ ràng, tự giải thích được: setTimeout chạy sau delay, clearTimeout huỷ timer cũ khi value thay đổi trước khi timeout hết | Chạy ứng dụng, gõ liên tiếp "noi" nhiều ký tự nhanh → chỉ có 1 request được gửi sau 450ms; kiểm tra Network tab trên DevTools |
 | 2 | "Viết component SearchToolbar nhận props: searchInput, onSearchChange, category, onCategoryChange, status, onStatusChange, categories. Dùng Tailwind CSS. Gắn data-testid: search-input, category-filter, status-filter" | `src/components/SearchToolbar.jsx` – component JSX với 3 phần tử input/select | Giữ, sửa nhỏ label select | AI tạo đúng cấu trúc và testid; sửa text option "Tất cả danh mục" / "Tất cả trạng thái" cho đúng nghiệp vụ đề bài | Mở /products, kiểm tra DevTools Elements xác nhận data-testid đúng; thử lọc category và status thấy URL cập nhật đúng |
 
-## Ghi chú (không tính điểm)
+## Ghi chú
 
 Các trường hợp biên đã xử lý:
 
